@@ -1,0 +1,18 @@
+[Unit]
+Description=Skillbox App (Docker)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Restart=always
+ExecStartPre=-/usr/bin/docker stop skillbox-app
+ExecStartPre=-/usr/bin/docker rm skillbox-app
+ExecStartPre=/usr/bin/docker pull {{ app_image }}:{{ app_version }}
+ExecStart=/usr/bin/docker run --rm \
+  --name skillbox-app \
+  -p {{ app_port }}:8080 \
+  {{ app_image }}:{{ app_version }}
+ExecStop=/usr/bin/docker stop skillbox-app
+
+[Install]
+WantedBy=multi-user.target

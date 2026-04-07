@@ -1,0 +1,14 @@
+---
+- name: Copy systemd unit file
+  template:
+    src: skillbox-app.service.j2
+    dest: /etc/systemd/system/skillbox-app.service
+    mode: '0644'
+  notify: reload systemd
+
+- name: Enable and start service
+  systemd:
+    name: skillbox-app
+    state: started
+    enabled: yes
+    daemon_reload: yes

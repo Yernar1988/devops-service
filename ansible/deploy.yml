@@ -1,0 +1,9 @@
+---
+# Использование:
+#   ansible-playbook -i inventory.ini deploy.yml
+#   ansible-playbook -i inventory.ini deploy.yml -e "app_version=1.0.0"
+- name: Deploy skillbox app
+  hosts: app
+  become: yes
+  roles:
+    - app
