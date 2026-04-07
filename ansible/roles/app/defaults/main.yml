@@ -1,4 +1,4 @@
 ---
-app_image: "ТВОЙ_DOCKERHUB_USERNAME/skillbox-app"
+app_image: "yernar1988/skillbox-app"
 app_version: "latest"
 app_port: 8080
