@@ -23,9 +23,10 @@ test:
     - skillbox-runner
   script:
     - docker run --rm
-        -v $(pwd):/tests
+        -v $CI_PROJECT_DIR:/tests
+        -w /tests
         golang:1.16.6-alpine3.14
-        /tests/scripts/test_in_docker.sh
+        sh -c "go mod download && GO111MODULE=on CGO_ENABLED=0 GOOS=linux go test -v ./..."
   only:
     - branches
 
