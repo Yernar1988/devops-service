@@ -43,5 +43,5 @@ deploy:
     - ansible-playbook -i ansible/inventory.ini ansible/deploy.yml
         -e "app_version=$IMAGE_TAG"
   only:
-    - main
+    - master
     - uat
