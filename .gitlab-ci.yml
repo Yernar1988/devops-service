@@ -1,7 +1,8 @@
 stages:
   - build
   - test
-  - deploy
+  - deploy-uat
+  - deploy-prod
 
 variables:
   IMAGE_NAME: "yernar1988/skillbox-app"
@@ -14,6 +15,8 @@ build:
   script:
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
     - docker tag $IMAGE_NAME:$IMAGE_TAG $IMAGE_NAME:latest
+    - docker push $IMAGE_NAME:$IMAGE_TAG
+    - docker push $IMAGE_NAME:latest
   only:
     - branches
 
@@ -30,8 +33,8 @@ test:
   only:
     - branches
 
-deploy:
-  stage: deploy
+deploy-uat:
+  stage: deploy-uat
   tags:
     - skillbox-runner
   before_script:
@@ -40,9 +43,26 @@ deploy:
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H $APP_HOST >> ~/.ssh/known_hosts
   script:
-    - cd $CI_PROJECT_DIR
     - ansible-playbook -i ansible/inventory.ini ansible/deploy.yml
         -e "app_version=$IMAGE_TAG"
   only:
     - master
     - uat
+
+deploy-prod:
+  stage: deploy-prod
+  tags:
+    - skillbox-runner
+  before_script:
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H 178.154.223.201 >> ~/.ssh/known_hosts
+  script:
+    - ansible-playbook
+        -i ansible/inventory-prod.ini
+        ansible/deploy.yml
+        -e "app_version=$IMAGE_TAG"
+  only:
+    - master
+  when: manual
